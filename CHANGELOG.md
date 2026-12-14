@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.2](https://github.com/nodeve-com/schema-emit/compare/schema-emit-v0.8.1...schema-emit-v0.8.2) - 2026-12-14
+
+### Added
+
+- a default may be a list of defaults; lowering judges it by the list's item count and uniqueItems, and each item by the item type
+
+### Other
+
+- Cargo.lock takes serde 1.0.230, as crates.io yanked 1.0.229 and a test program resolves offline
+
 ## [0.8.1](https://github.com/nodeve-com/schema-emit/compare/schema-emit-v0.8.0...schema-emit-v0.8.1) - 2026-11-19
 
 ### Added
