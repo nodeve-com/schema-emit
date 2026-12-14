@@ -14,7 +14,9 @@ pub fn schema() -> Value {
             "n": { "type": "integer", "format": "int8", "minimum": -5, "default": -3 },
             "f": { "type": "number", "format": "float", "default": 1.5 },
             "w": { "type": "number", "default": 2 },
-            "t": { "type": "string", "enum": ["a", "say \"hi\" é"], "default": "say \"hi\" é" }
+            "t": { "type": "string", "enum": ["a", "say \"hi\" é"], "default": "say \"hi\" é" },
+            "l": { "type": "array", "items": { "type": "number", "format": "float" }, "default": [0.5, 2] },
+            "ll": { "type": "array", "items": { "type": "array", "items": { "type": "string" } }, "default": [["a"], []] }
         },
         "additionalProperties": false
     })
@@ -23,13 +25,15 @@ pub fn schema() -> Value {
 /// Absent and skipped values take the default, given values stay, and every field is written.
 pub const CHECK: &str = r##"
     let filled = v(r#"{"id":1}"#);
-    assert_eq!(filled, Root { id: 1, on: true, n: -3, f: 1.5, w: 2.0, t: "say \"hi\" é".into() });
-    let given = v(r#"{"id":1,"on":false,"n":4,"f":0.25,"w":-1,"t":"a"}"#);
-    assert_eq!(given, Root { id: 1, on: false, n: 4, f: 0.25, w: -1.0, t: "a".into() });
+    assert_eq!(filled, Root { id: 1, on: true, n: -3, f: 1.5, w: 2.0, t: "say \"hi\" é".into(), l: vec![0.5, 2.0], ll: vec![vec!["a".into()], vec![]] });
+    let given = v(r#"{"id":1,"on":false,"n":4,"f":0.25,"w":-1,"t":"a","l":[]}"#);
+    assert_eq!(given, Root { id: 1, on: false, n: 4, f: 0.25, w: -1.0, t: "a".into(), l: vec![], ll: vec![vec!["a".into()], vec![]] });
     assert_eq!(v(r#"{"id":1,"n":"x"}"#).n, -3);
     assert_eq!(s(r#"{"id":1,"n":"x"}"#), ["Root.n: expected an integer"]);
     assert_eq!((Root::default_n(), Root::default_t()), (-3, "say \"hi\" é".to_string()));
-    assert_eq!(Root::default(), Root { id: 0, on: true, n: -3, f: 1.5, w: 2.0, t: "say \"hi\" é".into() });
+    assert_eq!(Root::default_l(), vec![0.5f32, 2.0]);
+    assert_eq!(Root::default_ll(), vec![vec!["a".to_string()], vec![]]);
+    assert_eq!(Root::default(), Root { id: 0, on: true, n: -3, f: 1.5, w: 2.0, t: "say \"hi\" é".into(), l: vec![0.5, 2.0], ll: vec![vec!["a".into()], vec![]] });
     assert_eq!(d(&out(&filled)).unwrap(), filled);
     assert!(out(&filled).contains(r#""on":true"#));
     let bytes = ::postcard::to_allocvec(&given).unwrap();

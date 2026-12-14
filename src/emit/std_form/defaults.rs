@@ -98,6 +98,10 @@ fn literal(ty: &Ty, lit: &Lit) -> String {
         (_, Lit::Int(i)) => i.to_string(),
         (_, Lit::Bool(b)) => b.to_string(),
         (_, Lit::Text(s)) => format!("::std::string::String::from({s:?})"),
+        (Base::List(item), Lit::List(xs)) => {
+            let items: Vec<String> = xs.iter().map(|x| literal(item, x)).collect();
+            format!("::std::vec![{}]", items.join(", "))
+        }
         _ => "::core::default::Default::default()".into(),
     }
 }
